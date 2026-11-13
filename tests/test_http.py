@@ -28,6 +28,7 @@ def server():
     port = 9996
     unix_socket = None
     unix_socket_mode = None
+    systemd_sockets = []
     cache_timeout = 300
     borg_home = Path("/tmp/borgmatic-exporter-cache")
     Thread(
@@ -39,6 +40,7 @@ def server():
             port,
             unix_socket,
             unix_socket_mode,
+            systemd_sockets,
             cache_timeout,
             borg_home,
         ),
