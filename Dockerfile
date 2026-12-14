@@ -25,7 +25,15 @@ COPY --chmod=744 --link root/ /
 
 WORKDIR /exporter/
 
-RUN python3 -m pip install --no-cache -Ur requirements.txt
+# The Borgmatic base image lags behind Alpine security updates (OpenSSL, OpenSSH, libpq, ...): upgrade.
+# pip is only needed at build time: it vendors its own outdated copies of urllib3, msgpack and
+# setuptools (pkg_resources), so remove it, and the bundled ensurepip wheel, after installing.
+# msgpack itself stays as the base image ships it: borgbackup pins msgpack<=1.2.1 and refuses newer.
+RUN apk upgrade --no-cache \
+ && python3 -m pip install --no-cache -Ur requirements.txt \
+ && python3 -c "import borg.helpers.msgpack as m; assert m.is_supported_msgpack(), 'msgpack not supported by borg'" \
+ && python3 -m pip uninstall -y pip \
+ && rm -rf /usr/local/lib/python3*/ensurepip/_bundled
 RUN chmod 755 /exporter/cli.py
 
 ENTRYPOINT ["/init"]
