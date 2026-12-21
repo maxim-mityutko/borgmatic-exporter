@@ -182,7 +182,7 @@ class ExporterPair:
     def ready(self):
         try:
             return self.get("/")[0] == 200
-        except (URLError, TimeoutError):
+        except (URLError, TimeoutError, ConnectionError):
             return False
 
     def scrape(self):
