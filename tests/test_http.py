@@ -42,6 +42,6 @@ def test_metrics_endpoint(server, mock_run_command):
     response = http.get("http://localhost:9996/metrics")
     assert "borg_total_backups" in response.text
     assert (
-        'borg_total_deduplicated_size{repository="/borg/backup-2"} 2.1296544339e+010'
+        'borg_total_deduplicated_size{repository="/borg/backup-2"} 2.1296544339e+10'
         in response.text
     )
